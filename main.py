@@ -13,7 +13,7 @@ from django.db.models import Q
 from fastapi import FastAPI, Request, HTTPException, Depends, Query
 from a2wsgi import WSGIMiddleware
 from college.models import Student
-
+from dashboard import flask_app
 app = FastAPI(title="College Management API")
 
 FIELDS = ["roll_no", "gender", "school_type", "attendance", "exam_score"]
@@ -35,5 +35,5 @@ def at_risk(limit: int = Query(20, ge=1, le=100)):
         "total": found.count(),
         "students": list(found.order_by("roll_no").values(*FIELDS)[:limit]),
     }
-
+app.mount("/flask", WSGIMiddleware(flask_app))
 app.mount("/", WSGIMiddleware(StaticFilesHandler(django_app)))  # keep last
